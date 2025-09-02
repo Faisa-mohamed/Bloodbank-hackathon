@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BloodConnect Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+
+<div class="admin-container">
+  <header class="admin-header">
+    <h1>BloodConnect Admin Dashboard</h1>
+    <div>
+      <button type="button" onclick="showAdminSection('donors', this)">Donors</button>
+      <button type="button" onclick="showAdminSection('requests', this)">Requests</button>
+    </div>
+  </header>
+
+  <main class="admin-body">
+    <!-- Donors Section -->
+    <section id="admin-donors" class="admin-section">
+      <h2>Donors List</h2>
+      <input type="text" id="donorSearch" placeholder="Search donors..." onkeyup="searchDonors()">
+      <table id="donorsTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Blood Group</th>
+            <th>Location</th>
+            <th>Contact</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="donorsList">
+          {% for donor in donors %}
+          <tr>
+            <td>{{ donor.name }}</td>
+            <td><strong style="color:#dc2626;">{{ donor.bloodGroup }}</strong></td>
+            <td>{{ donor.location }}</td>
+            <td>{{ donor.contact }}</td>
+            <td><span style="color: {{ '#059669' if donor.status=='Available' else '#f59e0b' }}">{{ donor.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <button type="button" onclick="exportDonorsData()">Export Donors CSV</button>
+    </section>
+
+    <!-- Requests Section -->
+    <section id="admin-requests" class="admin-section" style="display:none;">
+      <h2>Blood Requests</h2>
+      <input type="text" id="requestSearch" placeholder="Search requests..." onkeyup="searchRequests()">
+      <table id="requestsTable">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Blood Type</th>
+            <th>Units</th>
+            <th>Hospital</th>
+            <th>Urgency</th>
+            <th>Contact</th>
+          </tr>
+        </thead>
+        <tbody id="requestsList">
+          {% for req in requests %}
+          <tr>
+            <td>{{ req.patient }}</td>
+            <td><strong style="color:#dc2626;">{{ req.bloodType }}</strong></td>
+            <td>{{ req.units }}</td>
+            <td>{{ req.hospital }}</td>
+            <td><span style="color: {{ '#dc2626' if req.urgency=='Critical' else '#f59e0b' if req.urgency=='Urgent' else '#059669' }}">{{ req.urgency }}</span></td>
+            <td>{{ req.contact }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <button type="button" onclick="exportRequestsData()">Export Requests CSV</button>
+    </section>
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script>
+  // Pass Flask data to JS
+  let donors = {{ donors|tojson|safe }};
+  let bloodRequests = {{ requests|tojson|safe }};
+</script>
+</body>
+</html>
